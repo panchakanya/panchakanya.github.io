@@ -71,4 +71,25 @@ const highlights = defineCollection({
     }),
 });
 
-export const collections = { notices, teachers, highlights };
+const materials = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/materials' }),
+  schema: z.object({
+    title: z.preprocess(toOptionalString, z.string()),
+    date: z.coerce.date(),
+    tag: z.preprocess(toOptionalString, z.string().default('General')),
+    // Single-file shorthand (legacy / simple)
+    file: z.string().optional(),
+    // Multi-file list (preferred)
+    files: z
+      .array(
+        z.object({
+          label: z.preprocess(toOptionalString, z.string().optional()),
+          file: z.string(),
+        })
+      )
+      .optional(),
+    description: z.preprocess(toOptionalString, z.string().optional()),
+  }),
+});
+
+export const collections = { notices, teachers, highlights, materials };

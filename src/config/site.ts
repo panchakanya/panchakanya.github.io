@@ -19,6 +19,7 @@ export const site = {
     { label: 'Home', href: '/' },
     { label: 'About', href: '/about' },
     { label: 'Notices', href: '/notices' },
+    { label: 'Materials', href: '/materials' },
     { label: 'Faculty', href: '/teachers' },
     { label: 'Contact', href: '/contact' },
   ],
@@ -132,6 +133,14 @@ export const site = {
       intro:
         'Have questions about admissions for +2 Management, +2 Education, or school enrollment? Reach out to our administrative office in Dharan 17, Railway, Sunsari.',
       formHeading: 'Send a message to administration',
+    },
+
+    materials: {
+      title: 'Study Materials & Resources',
+      intro:
+        'Download books, notes, cheat sheets, model questions, syllabi, and study resources for all classes — shared by Shree Panchakanya Secondary School.',
+      emptyMessage:
+        'No materials have been published yet. Please check back later.',
     },
 
     formPrivacyNote:

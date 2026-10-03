@@ -9,6 +9,7 @@ export const translations = {
     'nav.home': 'Home',
     'nav.about': 'About',
     'nav.notices': 'Notices',
+    'nav.materials': 'Materials',
     'nav.faculty': 'Faculty',
     'nav.contact': 'Contact',
     'nav.langToggle': 'नेपाली',
@@ -117,6 +118,15 @@ export const translations = {
     'footer.rights': 'All rights reserved.',
     'footer.tagline': 'Government Secondary School · Dharan 17, Railway, Sunsari, Nepal',
     'footer.map': 'Location Map',
+
+    // Materials Page
+    'materials.title': 'Study Materials & Resources',
+    'materials.intro': 'Download books, notes, cheat sheets, model questions, syllabi, and study resources for all classes — shared by Shree Panchakanya Secondary School.',
+    'materials.tagAll': 'All',
+    'materials.empty': 'No materials have been published yet. Please check back later.',
+    'materials.backLink': '← All study materials',
+    'materials.downloadsHeading': 'Available Files & Downloads',
+    'materials.searchPlaceholder': 'Search materials by title or tag...',
   },
 
   ne: {
@@ -124,7 +134,8 @@ export const translations = {
     'nav.home': 'गृहपृष्ठ',
     'nav.about': 'परिचय',
     'nav.notices': 'सूचना तथा समाचार',
-    'nav.faculty': 'शिक्षक तथा कर्मचारी',
+    'nav.materials': 'अध्ययन सामग्री',
+    'nav.faculty': 'शिक्षक तथा प्रशासन',
     'nav.contact': 'सम्पर्क',
     'nav.langToggle': 'English',
 
@@ -232,6 +243,15 @@ export const translations = {
     'footer.rights': 'सर्वाधिकार सुरक्षित।',
     'footer.tagline': 'सरकारी माध्यमिक विद्यालय · धरान-१७, रेल्वे, सुनसरी, नेपाल',
     'footer.map': 'स्थान नक्शा',
+
+    // Materials Page
+    'materials.title': 'अध्ययन सामग्री तथा स्रोतहरू',
+    'materials.intro': 'सबै कक्षाका विद्यार्थीहरूका लागि श्री पञ्चकन्या माध्यमिक विद्यालयले उपलब्ध गराएका पुस्तकहरू, नोटहरू, चिट-सिट, नमूना प्रश्नहरू, पाठ्यक्रम तथा अन्य अध्ययन सामग्रीहरू डाउनलोड गर्नुहोस्।',
+    'materials.tagAll': 'सबै',
+    'materials.empty': 'अहिलेसम्म कुनै सामग्री प्रकाशित भएको छैन। कृपया पछि पुनः हेर्नुहोस्।',
+    'materials.backLink': '← सबै अध्ययन सामग्री',
+    'materials.downloadsHeading': 'उपलब्ध फाइल तथा डाउनलोडहरू',
+    'materials.searchPlaceholder': 'शीर्षक वा ट्याग अनुसार सामग्री खोज्नुहोस्...',
   },
 } as const;
 
@@ -275,6 +295,14 @@ export const i18nInitScript = `
       }
     });
 
+    // Update elements with data-i18n-placeholder attribute
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (key && d[key]) {
+        el.placeholder = d[key];
+      }
+    });
+
     // Update language toggle buttons
     document.querySelectorAll('[data-lang-toggle]').forEach(btn => {
       const textEl = btn.querySelector('.lang-text') || btn;
@@ -300,8 +328,28 @@ export const i18nInitScript = `
     updatePageText(lang);
   }
 
+  // Set early html lang attribute in <head>
+  try {
+    document.documentElement.lang = getLang();
+  } catch (e) {}
+
+  // Wire click listener using delegation so it works reliably on initial load and view transitions
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest ? e.target.closest('[data-lang-toggle]') : null;
+    if (btn) {
+      e.preventDefault();
+      if (typeof window.togglePanchakanyaLanguage === 'function') {
+        window.togglePanchakanyaLanguage();
+      }
+    }
+  });
+
   // Run on initial DOM ready and Astro view transitions
-  document.addEventListener('DOMContentLoaded', applyLang);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyLang);
+  } else {
+    applyLang();
+  }
   document.addEventListener('astro:page-load', applyLang);
   document.addEventListener('astro:after-swap', applyLang);
 })();

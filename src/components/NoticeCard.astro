@@ -40,13 +40,13 @@ const catI18nKey = `cat.${category.toLowerCase()}`;
         {pinned && (
           <span class="pinned-badge">
             <span class="label-en">Featured</span>
-            <span class="label-ne" style="display:none;">मुख्य</span>
+            <span class="label-ne">मुख्य</span>
           </span>
         )}
       </div>
       <time datetime={date.toISOString().slice(0, 10)} class="date-tag">
         <span class="bs-date-en">{bsEn}</span>
-        <span class="bs-date-ne" style="display:none;">{bsNe}</span>
+        <span class="bs-date-ne">{bsNe}</span>
       </time>
     </div>
     <h3 class="card-title">
@@ -56,7 +56,7 @@ const catI18nKey = `cat.${category.toLowerCase()}`;
     <div class="card-footer">
       <a href={href} class="read-more">
         <span class="read-en">Read notice →</span>
-        <span class="read-ne" style="display:none;">सूचना हेर्नुहोस् →</span>
+        <span class="read-ne">सूचना हेर्नुहोस् →</span>
       </a>
     </div>
   </div>
@@ -64,7 +64,7 @@ const catI18nKey = `cat.${category.toLowerCase()}`;
 
 <script>
   function syncNoticeCards() {
-    const lang = localStorage.getItem('balika_lang') || 'ne';
+    const lang = localStorage.getItem('panchakanya_lang') || localStorage.getItem('balika_lang') || 'ne';
     document.querySelectorAll('.notice-card').forEach(card => {
       const enEl = card.querySelector('.bs-date-en') as HTMLElement;
       const neEl = card.querySelector('.bs-date-ne') as HTMLElement;

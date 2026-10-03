@@ -178,3 +178,58 @@ collections:
           default: 0,
           required: false,
         }
+
+  - name: materials
+    label: "Study Materials"
+    label_singular: "Material"
+    description: "Upload books, PDFs, cheat sheets, model question sets, and study resources for students."
+    identifier_field: title
+    folder: "src/content/materials"
+    media_folder: "/public/uploads/materials"
+    public_folder: "/uploads/materials"
+    create: true
+    format: "yaml-frontmatter"
+    extension: "md"
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    fields:
+      - name: title
+        label: "Title *"
+        widget: string
+        hint: "E.g., 'Class 10 Compulsory Mathematics Notes & Formulas', 'SEE Model Question Sets 2081'"
+
+      - name: date
+        label: "Date *"
+        widget: datetime
+        hint: "Publication or revision date"
+
+      - name: tag
+        label: "Custom Tag / Category *"
+        widget: string
+        default: "General"
+        hint: "Filter tag shown on /materials page (e.g., 'Class 10', 'Class 12', 'Model Questions', 'Cheatsheet', 'Science', 'Notes', 'Syllabus', 'Book PDF')"
+
+      - name: files
+        label: "Upload Files"
+        label_singular: "File"
+        widget: list
+        required: true
+        hint: "Upload one or more files. Adding 1 file shows a direct Download button on the main list; adding multiple files automatically shows a 'View files' button."
+        fields:
+          - name: label
+            label: "File Name / Title"
+            widget: string
+            required: false
+            hint: "Optional custom name for this file (e.g., 'Full Book PDF', 'Part 1 Solutions')"
+          - name: file
+            label: "File Upload *"
+            widget: file
+            media_folder: "/public/uploads/materials"
+            public_folder: "/uploads/materials"
+            hint: "Upload file (PDF, DOCX, XLSX, ZIP, image, etc.)"
+
+      - name: body
+        label: "Additional Notes / Description"
+        widget: markdown
+        required: false
+        hint: "Optional notes or instructions shown on the individual material page"
+

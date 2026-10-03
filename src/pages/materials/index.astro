@@ -1,0 +1,296 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MaterialCard from '../../components/MaterialCard.astro';
+import { site } from '../../config/site';
+
+const { materials: copy } = site.copy;
+
+const allMaterials = await getCollection('materials');
+// Sort latest first (by date descending)
+const sorted = [...allMaterials].sort(
+  (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
+);
+
+// Collect distinct tags for filter buttons
+const uniqueTags = Array.from(
+  new Set(sorted.map((m) => m.data.tag).filter(Boolean))
+);
+---
+
+<BaseLayout title={copy.title} description={copy.intro}>
+  <section class="section">
+    <div class="container">
+      <div class="materials-header-row">
+        <div class="materials-header-text">
+          <h1 data-i18n="materials.title">{copy.title}</h1>
+          <p class="intro" data-i18n="materials.intro">{copy.intro}</p>
+        </div>
+      </div>
+
+      <!-- Tag Filter Buttons -->
+      <div class="filter-wrapper">
+        <div class="filter-container">
+          <button class="filter-btn active" data-tag="all" data-i18n="materials.tagAll">All</button>
+          {
+            uniqueTags.map((tag) => (
+              <button class="filter-btn" data-tag={tag}>
+                {tag}
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="materialSearch"
+            placeholder="Search materials by title or tag..."
+            data-i18n-placeholder="materials.searchPlaceholder"
+            aria-label="Search study materials"
+          />
+        </div>
+      </div>
+
+      <!-- Materials Single-line Card List -->
+      {
+        sorted.length > 0 ? (
+          <ul class="material-list">
+            {sorted.map((e) => (
+              <li data-tag={e.data.tag} data-title={e.data.title.toLowerCase()}>
+                <MaterialCard
+                  title={e.data.title}
+                  href={`/materials/${e.id}`}
+                  date={e.data.date}
+                  tag={e.data.tag}
+                  file={e.data.file}
+                  files={e.data.files}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : null
+      }
+
+      <div class="empty-state" style={sorted.length === 0 ? 'display: block;' : 'display: none;'}>
+        <div class="empty-icon" aria-hidden="true">📂</div>
+        <p data-i18n="materials.empty">{copy.emptyMessage}</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  function initMaterialFilters() {
+    const buttons = document.querySelectorAll('.filter-btn');
+    const items = document.querySelectorAll('.material-list > li');
+    const emptyState = document.querySelector('.empty-state') as HTMLElement;
+    const searchInput = document.getElementById('materialSearch') as HTMLInputElement;
+
+    if (!buttons.length || !items.length) return;
+
+    let activeTag = 'all';
+    let searchQuery = '';
+
+    function applyFilter() {
+      let visibleCount = 0;
+
+      items.forEach((item) => {
+        const itemTag = item.getAttribute('data-tag') || '';
+        const itemTitle = item.getAttribute('data-title') || '';
+
+        const matchesTag = activeTag === 'all' || itemTag.toLowerCase() === activeTag.toLowerCase();
+        const matchesSearch =
+          !searchQuery ||
+          itemTitle.includes(searchQuery) ||
+          itemTag.toLowerCase().includes(searchQuery);
+
+        if (matchesTag && matchesSearch) {
+          (item as HTMLElement).style.display = '';
+          visibleCount++;
+        } else {
+          (item as HTMLElement).style.display = 'none';
+        }
+      });
+
+      if (emptyState) {
+        emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+      }
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        buttons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTag = btn.getAttribute('data-tag') || 'all';
+        applyFilter();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value.trim().toLowerCase();
+        applyFilter();
+      });
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', initMaterialFilters);
+  document.addEventListener('astro:page-load', initMaterialFilters);
+</script>
+
+<style>
+  .materials-header-row {
+    border-bottom: var(--border-hairline);
+    padding-bottom: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+
+  .materials-header-text h1 {
+    margin: 0;
+  }
+
+  .intro {
+    margin-top: var(--space-2);
+    font-size: 1.12rem;
+    color: color-mix(in srgb, var(--text-body) 85%, transparent);
+    max-width: 70ch;
+  }
+
+  .filter-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    margin-top: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+
+  .filter-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .filter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 1.05rem;
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-body);
+    background: var(--color-white);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    transition: all 180ms ease;
+  }
+
+  .filter-btn:hover {
+    background: color-mix(in srgb, var(--accent) 15%, var(--color-white));
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .filter-btn.active {
+    background: var(--cta-bg);
+    color: var(--color-white);
+    border-color: var(--cta-bg);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--cta-bg) 25%, transparent);
+  }
+
+  .filter-btn:active {
+    transform: translateY(0);
+  }
+
+  .search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 240px;
+    max-width: 320px;
+    flex: 1 1 auto;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 0.85rem;
+    width: 16px;
+    height: 16px;
+    color: color-mix(in srgb, var(--text-body) 50%, transparent);
+    pointer-events: none;
+  }
+
+  .search-box input {
+    width: 100%;
+    padding: 0.48rem 0.9rem 0.48rem 2.3rem;
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    border-radius: 999px;
+    background: var(--color-white);
+    color: var(--text-body);
+    outline: none;
+    transition: all 180ms ease;
+  }
+
+  .search-box input:focus {
+    border-color: var(--cta-bg);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cta-bg) 15%, transparent);
+  }
+
+  .material-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    list-style: none;
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    width: 100%;
+  }
+
+  .material-list > li {
+    display: block;
+    width: 100%;
+  }
+
+  .empty-state {
+    margin-top: var(--space-5);
+    text-align: center;
+    padding: var(--space-5) var(--space-4);
+    background: var(--color-white);
+    border: 1px dashed color-mix(in srgb, var(--accent) 35%, transparent);
+    border-radius: var(--radius-card);
+  }
+
+  .empty-icon {
+    font-size: 2.2rem;
+    margin-bottom: var(--space-2);
+  }
+
+  .empty-state p {
+    margin: 0 auto;
+    font-size: 1.05rem;
+    color: color-mix(in srgb, var(--text-body) 70%, transparent);
+  }
+
+  @media (max-width: 600px) {
+    .filter-wrapper {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .search-box {
+      max-width: 100%;
+      min-width: 100%;
+    }
+  }
+</style>

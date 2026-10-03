@@ -50,14 +50,14 @@ const ogPhoto = d.photo
             <span class="pill" data-i18n={catI18nKey}>{d.category}</span>
             <time datetime={d.date.toISOString().slice(0, 10)}>
               <span class="bs-date-en">{bsEn}</span>
-              <span class="bs-date-ne" style="display:none;">{bsNe}</span>
+              <span class="bs-date-ne">{bsNe}</span>
             </time>
           </p>
           {d.pinned && (
             <p>
               <span class="pill pill--pinned">
                 <span class="bs-date-en">Featured Notice</span>
-                <span class="bs-date-ne" style="display:none;">मुख्य सूचना</span>
+                <span class="bs-date-ne">मुख्य सूचना</span>
               </span>
             </p>
           )}
@@ -100,7 +100,7 @@ const ogPhoto = d.photo
 
 <script>
   function syncNoticeDetailDate() {
-    const lang = localStorage.getItem('balika_lang') || 'ne';
+    const lang = localStorage.getItem('panchakanya_lang') || localStorage.getItem('balika_lang') || 'ne';
     document.querySelectorAll('.bs-date-en, .attach-en').forEach(el => {
       (el as HTMLElement).style.display = lang === 'en' ? 'inline' : 'none';
     });

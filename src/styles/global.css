@@ -336,3 +336,33 @@ a:hover {
     to { opacity: 1; transform: translateY(0); }
   }
 }
+
+/* Language-dependent visibility for dates, badges, and button labels */
+html[lang="ne"] .bs-date-en,
+html[lang="ne"] .label-en,
+html[lang="ne"] .read-en,
+html[lang="ne"] .btn-text-en {
+  display: none !important;
+}
+
+html[lang="ne"] .bs-date-ne,
+html[lang="ne"] .label-ne,
+html[lang="ne"] .read-ne,
+html[lang="ne"] .btn-text-ne {
+  display: inline !important;
+}
+
+html[lang="en"] .bs-date-ne,
+html[lang="en"] .label-ne,
+html[lang="en"] .read-ne,
+html[lang="en"] .btn-text-ne {
+  display: none !important;
+}
+
+html[lang="en"] .bs-date-en,
+html[lang="en"] .label-en,
+html[lang="en"] .read-en,
+html[lang="en"] .btn-text-en {
+  display: inline !important;
+}
+
